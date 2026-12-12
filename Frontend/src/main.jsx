@@ -6,17 +6,20 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { EmployeeSessionProvider } from './context/EmployeeSessionContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <EmployeeSessionProvider>
-          <NotificationProvider>
-            <App />
-          </NotificationProvider>
-        </EmployeeSessionProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <EmployeeSessionProvider>
+            <NotificationProvider>
+              <App />
+            </NotificationProvider>
+          </EmployeeSessionProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   </StrictMode>
 );

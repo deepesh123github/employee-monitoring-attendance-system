@@ -17,6 +17,7 @@ import {
   IconUsers,
 } from './AppIcons';
 import NotificationBell from './NotificationBell';
+import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 
 const ADMIN_NAV_GROUPS = [
@@ -230,6 +231,7 @@ function AppLayout() {
           </div>
 
           <div className="top-nav-actions">
+            <ThemeToggle />
             <NotificationBell />
             <span className="nav-user-name">{user?.name}</span>
             <button

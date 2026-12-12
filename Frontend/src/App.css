@@ -216,11 +216,11 @@
   font-family: var(--sans);
   font-size: 14px;
   color: var(--text-h);
-  background: var(--bg);
+  background: var(--input-bg);
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 9px 12px;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .form-field input:focus,
@@ -295,14 +295,14 @@
 
 .primary-btn {
   margin-top: 4px;
-  background: var(--accent);
+  background: var(--btn-primary-bg);
   color: #ffffff;
   border: 1px solid transparent;
   box-shadow: var(--shadow-sm);
 }
 
 .primary-btn:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--btn-primary-hover);
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
 }
 
@@ -830,11 +830,11 @@
   font-family: var(--sans);
   font-size: 13.5px;
   color: var(--text-h);
-  background: var(--bg);
+  background: var(--input-bg);
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 8px 11px;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .toolbar-search {
@@ -1804,6 +1804,79 @@
 .notification-card-unread {
   border-color: var(--accent-border);
   background: var(--accent-bg);
+}
+
+/* ---------- Theme Toggle & Smooth Theme Transitions ---------- */
+.auth-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.auth-card-top .auth-badge {
+  margin-bottom: 0;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text-h);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.sidebar,
+.top-header,
+.app-shell,
+.auth-shell,
+.auth-card,
+.session-card,
+.panel-card,
+.workspace-card,
+.summary-stat-card,
+.analytics-card,
+.employee-form-card,
+.session-status-box,
+.profile-card,
+.session-details,
+.task-item-card,
+.modal-card,
+.toolbar,
+.table-wrap,
+.data-table thead th,
+.data-table tbody td,
+.notification-dropdown,
+.notification-dropdown-header {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+@media (max-width: 640px) {
+  .theme-toggle-label {
+    display: none;
+  }
+
+  .theme-toggle-btn {
+    width: 36px;
+    padding: 0;
+  }
 }
 
 /* ---------- Mobile Breakpoints ---------- */

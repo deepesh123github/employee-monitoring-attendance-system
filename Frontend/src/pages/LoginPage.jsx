@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { IconShield } from '../components/AppIcons';
 import { getRoleHomePath } from '../components/ProtectedRoute';
+import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -103,7 +104,10 @@ function LoginPage() {
 
         <section className="auth-card" aria-labelledby="login-heading">
           <div className="auth-header">
-            <span className="auth-badge">Authorized Portal</span>
+            <div className="auth-card-top">
+              <span className="auth-badge">Authorized Portal</span>
+              <ThemeToggle />
+            </div>
             <h1 id="login-heading" className="auth-title">
               Sign in to your account
             </h1>
