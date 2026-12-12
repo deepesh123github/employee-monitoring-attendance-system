@@ -9,7 +9,10 @@ function UnauthorizedPage() {
   const homePath = getRoleHomePath(user?.role);
 
   return (
-    <section className="workspace-card" aria-labelledby="unauthorized-heading">
+    <section
+      className="workspace-card workspace-card-narrow"
+      aria-labelledby="unauthorized-heading"
+    >
       <div className="auth-header">
         <span className="auth-badge">403 — Access Denied</span>
         <h1 id="unauthorized-heading" className="auth-title">

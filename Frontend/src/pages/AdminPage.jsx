@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  IconCalendar,
+  IconCheckSquare,
+  IconClock,
+  IconCoffee,
+  IconSun,
+  IconUserCheck,
+  IconUsers,
+} from '../components/AppIcons';
 import RealtimeStatusBadge from '../components/RealtimeStatusBadge';
+import { StackedBreakdownCard } from '../components/VisualCharts';
 import { useAuth } from '../context/AuthContext';
 import { useAdminMonitoringSocket } from '../hooks/useAdminMonitoringSocket';
 import {
@@ -205,66 +215,210 @@ function AdminPage() {
       {isLoading && !summary ? (
         <p className="empty-state">Loading dashboard summary...</p>
       ) : summary ? (
-        <div className="dashboard-summary-grid">
-          <div className="summary-stat-card">
-            <span>Total Employees</span>
-            <strong>{summary.totalEmployees}</strong>
+        <>
+          <div className="dashboard-summary-grid">
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Total Employees</span>
+                <span className="stat-icon-badge">
+                  <IconUsers size={15} />
+                </span>
+              </div>
+              <strong>{summary.totalEmployees}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Active Employees</span>
+                <span className="stat-icon-badge stat-icon-success">
+                  <IconUserCheck size={15} />
+                </span>
+              </div>
+              <strong>{summary.activeEmployees}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Present Employees</span>
+                <span className="stat-icon-badge stat-icon-success">
+                  <IconUserCheck size={15} />
+                </span>
+              </div>
+              <strong>{summary.presentEmployees}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Absent Employees</span>
+                <span className="stat-icon-badge stat-icon-danger">
+                  <IconUsers size={15} />
+                </span>
+              </div>
+              <strong>
+                {summary.absentEmployees === null ? 'Single-day only' : summary.absentEmployees}
+              </strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Approved Leave</span>
+                <span className="stat-icon-badge stat-icon-warning">
+                  <IconCalendar size={15} />
+                </span>
+              </div>
+              <strong>{summary.onApprovedLeaveEmployees}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Holidays</span>
+                <span className="stat-icon-badge stat-icon-info">
+                  <IconSun size={15} />
+                </span>
+              </div>
+              <strong>{summary.holidayCount ?? 0}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Currently Working</span>
+                <span className="stat-icon-badge stat-icon-success">
+                  <IconClock size={15} />
+                </span>
+              </div>
+              <strong>{summary.employeesCurrentlyWorking}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Net Work Duration</span>
+                <span className="stat-icon-badge stat-icon-success">
+                  <IconClock size={15} />
+                </span>
+              </div>
+              <strong>{formatDuration(summary.totalWorkDurationSeconds)}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Break Duration</span>
+                <span className="stat-icon-badge stat-icon-info">
+                  <IconCoffee size={15} />
+                </span>
+              </div>
+              <strong>{formatDuration(summary.totalBreakDurationSeconds)}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Inactivity Duration</span>
+                <span className="stat-icon-badge stat-icon-warning">
+                  <IconClock size={15} />
+                </span>
+              </div>
+              <strong>{formatDuration(summary.totalInactivityDurationSeconds)}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Pending Leaves</span>
+                <span className="stat-icon-badge stat-icon-warning">
+                  <IconCalendar size={15} />
+                </span>
+              </div>
+              <strong>{summary.pendingLeaveRequests}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Tasks Pending</span>
+                <span className="stat-icon-badge">
+                  <IconCheckSquare size={15} />
+                </span>
+              </div>
+              <strong>{summary.tasksPending ?? summary.tasksAssigned ?? 0}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Tasks In Progress</span>
+                <span className="stat-icon-badge stat-icon-info">
+                  <IconCheckSquare size={15} />
+                </span>
+              </div>
+              <strong>{summary.tasksInProgress}</strong>
+            </div>
+            <div className="summary-stat-card">
+              <div className="stat-card-top">
+                <span>Tasks Completed</span>
+                <span className="stat-icon-badge stat-icon-success">
+                  <IconCheckSquare size={15} />
+                </span>
+              </div>
+              <strong>{summary.tasksCompleted}</strong>
+            </div>
           </div>
-          <div className="summary-stat-card">
-            <span>Active Employees</span>
-            <strong>{summary.activeEmployees}</strong>
+
+          <div className="analytics-grid">
+            <StackedBreakdownCard
+              title="Workforce Attendance Breakdown"
+              segments={[
+                {
+                  label: 'Present',
+                  value: summary.presentEmployees || 0,
+                  colorClass: 'bar-fill-success',
+                },
+                {
+                  label: 'On Leave',
+                  value: summary.onApprovedLeaveEmployees || 0,
+                  colorClass: 'bar-fill-warning',
+                },
+                ...(typeof summary.absentEmployees === 'number'
+                  ? [
+                      {
+                        label: 'Absent',
+                        value: summary.absentEmployees,
+                        colorClass: 'bar-fill-danger',
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+
+            <StackedBreakdownCard
+              title="Recorded Time Distribution"
+              segments={[
+                {
+                  label: 'Net Work',
+                  value: summary.totalWorkDurationSeconds || 0,
+                  displayValue: formatDuration(summary.totalWorkDurationSeconds || 0),
+                  colorClass: 'bar-fill-success',
+                },
+                {
+                  label: 'Breaks',
+                  value: summary.totalBreakDurationSeconds || 0,
+                  displayValue: formatDuration(summary.totalBreakDurationSeconds || 0),
+                  colorClass: 'bar-fill-info',
+                },
+                {
+                  label: 'Inactivity',
+                  value: summary.totalInactivityDurationSeconds || 0,
+                  displayValue: formatDuration(summary.totalInactivityDurationSeconds || 0),
+                  colorClass: 'bar-fill-warning',
+                },
+              ]}
+            />
+
+            <StackedBreakdownCard
+              title="Task Pipeline Status"
+              segments={[
+                {
+                  label: 'Pending',
+                  value: summary.tasksPending ?? summary.tasksAssigned ?? 0,
+                  colorClass: 'bar-fill-warning',
+                },
+                {
+                  label: 'In Progress',
+                  value: summary.tasksInProgress || 0,
+                  colorClass: 'bar-fill-accent',
+                },
+                {
+                  label: 'Completed',
+                  value: summary.tasksCompleted || 0,
+                  colorClass: 'bar-fill-success',
+                },
+              ]}
+            />
           </div>
-          <div className="summary-stat-card">
-            <span>Present Employees</span>
-            <strong>{summary.presentEmployees}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Absent Employees</span>
-            <strong>
-              {summary.absentEmployees === null ? 'Single-day only' : summary.absentEmployees}
-            </strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Approved Leave</span>
-            <strong>{summary.onApprovedLeaveEmployees}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Holidays</span>
-            <strong>{summary.holidayCount ?? 0}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Currently Working</span>
-            <strong>{summary.employeesCurrentlyWorking}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Net Work Duration</span>
-            <strong>{formatDuration(summary.totalWorkDurationSeconds)}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Break Duration</span>
-            <strong>{formatDuration(summary.totalBreakDurationSeconds)}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Inactivity Duration</span>
-            <strong>{formatDuration(summary.totalInactivityDurationSeconds)}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Pending Leaves</span>
-            <strong>{summary.pendingLeaveRequests}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Tasks Pending</span>
-            <strong>{summary.tasksPending ?? summary.tasksAssigned ?? 0}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Tasks In Progress</span>
-            <strong>{summary.tasksInProgress}</strong>
-          </div>
-          <div className="summary-stat-card">
-            <span>Tasks Completed</span>
-            <strong>{summary.tasksCompleted}</strong>
-          </div>
-        </div>
+        </>
       ) : (
         <p className="empty-state">No summary data available.</p>
       )}

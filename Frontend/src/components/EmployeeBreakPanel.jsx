@@ -314,14 +314,13 @@ function EmployeeBreakPanel({ showHistoryTable = false, showHistoryLink = false 
                   No active break types are currently configured by your administrator.
                 </p>
               ) : (
-                <div className="toolbar" style={{ marginTop: 12, marginBottom: 0 }}>
+                <div className="break-action-row">
                   <select
                     className="toolbar-select"
                     aria-label="Select active break type"
                     value={selectedBreakTypeId}
                     onChange={(e) => setSelectedBreakTypeId(e.target.value)}
                     disabled={actionBusy}
-                    style={{ flex: '1 1 220px' }}
                   >
                     {breakTypes.map((bt) => (
                       <option key={bt.id} value={bt.id}>
@@ -348,9 +347,9 @@ function EmployeeBreakPanel({ showHistoryTable = false, showHistoryLink = false 
 
       {showHistoryTable && !isLoading && (
         <div className="report-subblock">
-          <div className="panel-header" style={{ marginBottom: 12 }}>
+          <div className="panel-header">
             <h2 className="report-subheading">My Break History</h2>
-            <div className="toolbar" style={{ marginBottom: 0 }}>
+            <div className="table-actions">
               <label className="date-filter-field">
                 <span>Date</span>
                 <input

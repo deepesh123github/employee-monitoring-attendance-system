@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import RealtimeStatusBadge from '../components/RealtimeStatusBadge';
+import { HorizontalBarCard, StackedBreakdownCard } from '../components/VisualCharts';
 import { useAdminMonitoringSocket } from '../hooks/useAdminMonitoringSocket';
 import {
   getAttendanceReportRequest,
@@ -382,28 +383,63 @@ function AdminReportsPage() {
           {activeTab === 'attendance' && (
             <>
               {reportData.summary && (
-                <div className="dashboard-summary-grid">
-                  <div className="summary-stat-card">
-                    <span>Present</span>
-                    <strong>{reportData.summary.presentCount ?? 0}</strong>
+                <>
+                  <div className="dashboard-summary-grid">
+                    <div className="summary-stat-card">
+                      <span>Present</span>
+                      <strong>{reportData.summary.presentCount ?? 0}</strong>
+                    </div>
+                    <div className="summary-stat-card">
+                      <span>Absent</span>
+                      <strong>{reportData.summary.absentCount ?? 0}</strong>
+                    </div>
+                    <div className="summary-stat-card">
+                      <span>Full-Day Leave</span>
+                      <strong>{reportData.summary.fullDayLeaveCount ?? 0}</strong>
+                    </div>
+                    <div className="summary-stat-card">
+                      <span>Half-Day Leave</span>
+                      <strong>{reportData.summary.halfDayLeaveCount ?? 0}</strong>
+                    </div>
+                    <div className="summary-stat-card">
+                      <span>Holiday</span>
+                      <strong>{reportData.summary.holidayCount ?? 0}</strong>
+                    </div>
                   </div>
-                  <div className="summary-stat-card">
-                    <span>Absent</span>
-                    <strong>{reportData.summary.absentCount ?? 0}</strong>
+
+                  <div className="analytics-grid">
+                    <StackedBreakdownCard
+                      title="Attendance Status Breakdown"
+                      segments={[
+                        {
+                          label: 'Present',
+                          value: reportData.summary.presentCount ?? 0,
+                          colorClass: 'bar-fill-success',
+                        },
+                        {
+                          label: 'Full-Day Leave',
+                          value: reportData.summary.fullDayLeaveCount ?? 0,
+                          colorClass: 'bar-fill-warning',
+                        },
+                        {
+                          label: 'Half-Day Leave',
+                          value: reportData.summary.halfDayLeaveCount ?? 0,
+                          colorClass: 'bar-fill-accent',
+                        },
+                        {
+                          label: 'Holiday',
+                          value: reportData.summary.holidayCount ?? 0,
+                          colorClass: 'bar-fill-info',
+                        },
+                        {
+                          label: 'Absent',
+                          value: reportData.summary.absentCount ?? 0,
+                          colorClass: 'bar-fill-danger',
+                        },
+                      ]}
+                    />
                   </div>
-                  <div className="summary-stat-card">
-                    <span>Full-Day Leave</span>
-                    <strong>{reportData.summary.fullDayLeaveCount ?? 0}</strong>
-                  </div>
-                  <div className="summary-stat-card">
-                    <span>Half-Day Leave</span>
-                    <strong>{reportData.summary.halfDayLeaveCount ?? 0}</strong>
-                  </div>
-                  <div className="summary-stat-card">
-                    <span>Holiday</span>
-                    <strong>{reportData.summary.holidayCount ?? 0}</strong>
-                  </div>
-                </div>
+                </>
               )}
 
               {reportData.records?.length === 0 ? (
@@ -459,6 +495,17 @@ function AdminReportsPage() {
                 <p className="empty-state">No work-hours records match your filters.</p>
               ) : (
                 <>
+                  <div className="analytics-grid">
+                    <HorizontalBarCard
+                      title="Net Productive Work by Employee Record"
+                      items={reportData.records.slice(0, 8).map((row) => ({
+                        label: `${row.employee?.name || 'Employee'} (${row.workDate})`,
+                        value: row.netWorkDurationSeconds || 0,
+                        displayValue: formatDuration(row.netWorkDurationSeconds),
+                        colorClass: 'bar-fill-success',
+                      }))}
+                    />
+                  </div>
                   <div className="table-wrap">
                     <table className="data-table">
                       <thead>
@@ -556,8 +603,30 @@ function AdminReportsPage() {
               )}
 
               {reportData.perEmployee?.length > 0 && (
-                <div className="report-subblock">
-                  <h2 className="report-subheading">Break Totals by Employee</h2>
+                <>
+                  <div className="analytics-grid">
+                    <HorizontalBarCard
+                      title="Break Duration by Type"
+                      items={(reportData.byBreakType || []).map((t) => ({
+                        label: `${t.breakTypeName} (${t.count})`,
+                        value: t.totalDurationSeconds || 0,
+                        displayValue: formatDuration(t.totalDurationSeconds),
+                        colorClass: 'bar-fill-info',
+                      }))}
+                    />
+                    <HorizontalBarCard
+                      title="Break Duration by Employee"
+                      items={reportData.perEmployee.slice(0, 8).map((row) => ({
+                        label: row.employee?.name || 'Employee',
+                        value: row.totalDurationSeconds || 0,
+                        displayValue: formatDuration(row.totalDurationSeconds),
+                        colorClass: 'bar-fill-accent',
+                      }))}
+                    />
+                  </div>
+
+                  <div className="report-subblock">
+                    <h2 className="report-subheading">Break Totals by Employee</h2>
                   <div className="table-wrap">
                     <table className="data-table">
                       <thead>
@@ -585,6 +654,7 @@ function AdminReportsPage() {
                     </table>
                   </div>
                 </div>
+                </>
               )}
 
               {reportData.records?.length === 0 ? (
@@ -618,8 +688,8 @@ function AdminReportsPage() {
                               <span
                                 className={`status-pill ${
                                   rec.status === 'active'
-                                    ? 'attendance-paused'
-                                    : 'attendance-completed'
+                                    ? 'status-pill-paused'
+                                    : 'status-pill-active'
                                 }`}
                               >
                                 {rec.status === 'active' ? 'Ongoing' : 'Completed'}
@@ -663,8 +733,20 @@ function AdminReportsPage() {
               )}
 
               {reportData.perEmployee?.length > 0 && (
-                <div className="report-subblock">
-                  <h2 className="report-subheading">Idle Time Totals by Employee</h2>
+                <>
+                  <div className="analytics-grid">
+                    <HorizontalBarCard
+                      title="Idle Time Breakdown by Employee"
+                      items={reportData.perEmployee.slice(0, 8).map((row) => ({
+                        label: `${row.employee?.name || 'Employee'} (${row.idleCount} periods)`,
+                        value: row.totalDurationSeconds || 0,
+                        displayValue: formatDuration(row.totalDurationSeconds),
+                        colorClass: 'bar-fill-warning',
+                      }))}
+                    />
+                  </div>
+                  <div className="report-subblock">
+                    <h2 className="report-subheading">Idle Time Totals by Employee</h2>
                   <div className="table-wrap">
                     <table className="data-table">
                       <thead>
@@ -692,6 +774,7 @@ function AdminReportsPage() {
                     </table>
                   </div>
                 </div>
+                </>
               )}
 
               {reportData.records?.length === 0 ? (
@@ -725,8 +808,8 @@ function AdminReportsPage() {
                               <span
                                 className={`status-pill ${
                                   rec.status === 'active'
-                                    ? 'attendance-paused'
-                                    : 'attendance-completed'
+                                    ? 'status-pill-paused'
+                                    : 'status-pill-active'
                                 }`}
                               >
                                 {rec.status === 'active' ? 'Ongoing' : 'Resolved'}
@@ -785,6 +868,30 @@ function AdminReportsPage() {
 
           {activeTab === 'tasks' && (
             <>
+              {reportData.summary && (
+                <div className="analytics-grid">
+                  <StackedBreakdownCard
+                    title="Task Status Distribution"
+                    segments={[
+                      {
+                        label: 'Pending',
+                        value: reportData.summary.pending ?? 0,
+                        colorClass: 'bar-fill-warning',
+                      },
+                      {
+                        label: 'In Progress',
+                        value: reportData.summary.inProgress ?? 0,
+                        colorClass: 'bar-fill-accent',
+                      },
+                      {
+                        label: 'Completed',
+                        value: reportData.summary.completed ?? 0,
+                        colorClass: 'bar-fill-success',
+                      },
+                    ]}
+                  />
+                </div>
+              )}
               {reportData.records?.length === 0 ? (
                 <p className="empty-state">No tasks match your filters.</p>
               ) : (
@@ -837,38 +944,88 @@ function AdminReportsPage() {
               )}
 
               {reportData.totals && (
-                <div className="dashboard-summary-grid">
-                  <div className="summary-stat-card">
-                    <span>Work-Session Net</span>
-                    <strong>
-                      {formatDuration(reportData.totals.workSessions?.netDurationSeconds)}
-                    </strong>
+                <>
+                  <div className="dashboard-summary-grid">
+                    <div className="summary-stat-card">
+                      <span>Work-Session Net</span>
+                      <strong>
+                        {formatDuration(reportData.totals.workSessions?.netDurationSeconds)}
+                      </strong>
+                    </div>
+                    <div className="summary-stat-card">
+                      <span>Recorded Work Logs</span>
+                      <strong>
+                        {formatDuration(reportData.totals.workLogs?.recordedDurationSeconds)}
+                      </strong>
+                    </div>
+                    <div className="summary-stat-card">
+                      <span>Tracked Task Timers</span>
+                      <strong>
+                        {formatDuration(reportData.totals.taskTimers?.trackedDurationSeconds)}
+                      </strong>
+                    </div>
+                    <div className="summary-stat-card">
+                      <span>Break Duration</span>
+                      <strong>
+                        {formatDuration(reportData.totals.breaks?.totalDurationSeconds)}
+                      </strong>
+                    </div>
+                    <div className="summary-stat-card">
+                      <span>Inactivity Duration</span>
+                      <strong>
+                        {formatDuration(reportData.totals.inactivity?.totalDurationSeconds)}
+                      </strong>
+                    </div>
                   </div>
-                  <div className="summary-stat-card">
-                    <span>Recorded Work Logs</span>
-                    <strong>
-                      {formatDuration(reportData.totals.workLogs?.recordedDurationSeconds)}
-                    </strong>
+
+                  <div className="analytics-grid">
+                    <HorizontalBarCard
+                      title="Separate Duration Comparison (Non-Additive)"
+                      items={[
+                        {
+                          label: 'Work-Session Net',
+                          value: reportData.totals.workSessions?.netDurationSeconds || 0,
+                          displayValue: formatDuration(
+                            reportData.totals.workSessions?.netDurationSeconds
+                          ),
+                          colorClass: 'bar-fill-success',
+                        },
+                        {
+                          label: 'Recorded Work Logs',
+                          value: reportData.totals.workLogs?.recordedDurationSeconds || 0,
+                          displayValue: formatDuration(
+                            reportData.totals.workLogs?.recordedDurationSeconds
+                          ),
+                          colorClass: 'bar-fill-accent',
+                        },
+                        {
+                          label: 'Tracked Task Timers',
+                          value: reportData.totals.taskTimers?.trackedDurationSeconds || 0,
+                          displayValue: formatDuration(
+                            reportData.totals.taskTimers?.trackedDurationSeconds
+                          ),
+                          colorClass: 'bar-fill-info',
+                        },
+                        {
+                          label: 'Break Duration',
+                          value: reportData.totals.breaks?.totalDurationSeconds || 0,
+                          displayValue: formatDuration(
+                            reportData.totals.breaks?.totalDurationSeconds
+                          ),
+                          colorClass: 'bar-fill-warning',
+                        },
+                        {
+                          label: 'Inactivity Duration',
+                          value: reportData.totals.inactivity?.totalDurationSeconds || 0,
+                          displayValue: formatDuration(
+                            reportData.totals.inactivity?.totalDurationSeconds
+                          ),
+                          colorClass: 'bar-fill-danger',
+                        },
+                      ]}
+                    />
                   </div>
-                  <div className="summary-stat-card">
-                    <span>Tracked Task Timers</span>
-                    <strong>
-                      {formatDuration(reportData.totals.taskTimers?.trackedDurationSeconds)}
-                    </strong>
-                  </div>
-                  <div className="summary-stat-card">
-                    <span>Break Duration</span>
-                    <strong>
-                      {formatDuration(reportData.totals.breaks?.totalDurationSeconds)}
-                    </strong>
-                  </div>
-                  <div className="summary-stat-card">
-                    <span>Inactivity Duration</span>
-                    <strong>
-                      {formatDuration(reportData.totals.inactivity?.totalDurationSeconds)}
-                    </strong>
-                  </div>
-                </div>
+                </>
               )}
 
               {reportData.perEmployee?.length === 0 ? (
